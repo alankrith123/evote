@@ -604,7 +604,7 @@ def UserLogin(request):
                     status = 'success'
                     break
         if status == 'success':
-            context= {'data':'<center><font size="3" color="black">Welcome '+username+'<br/><br/><br/><br/><br/>'}
+            context= {'data':'<div style="text-align: center; margin-top: 40px;"><h2 style="color: var(--text-main);">Welcome '+username+'</h2></div>'}
             return render(request, 'UserScreen.html', context)
         else:
             context= {'data':'Invalid login details'}
