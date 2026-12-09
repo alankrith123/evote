@@ -34,7 +34,7 @@
 	</div>
 
 	<div class="shell" style="padding-top: 48px;">
-		<div class="auth-container" style="max-width: 680px;">
+		<div class="auth-container" style="max-width: 680px;" id="formSection">
 			<div class="auth-header">
 				<div class="auth-icon">
 					<svg width="40" height="40" viewBox="0 0 24 24" fill="none" class="text-accent-primary"
@@ -111,6 +111,25 @@
 				</form>
 			</div>
 		</div>
+
+		<!-- Success banner — shown instead of form when registration completes -->
+		<div id="successSection" style="display:none; max-width:560px; margin:0 auto; text-align:center;">
+			<div class="glass-card" style="padding:56px 40px; border-color: rgba(16,185,129,0.4);">
+				<div style="width:80px;height:80px;border-radius:50%;background:rgba(16,185,129,0.15);border:2px solid var(--success);display:flex;align-items:center;justify-content:center;margin:0 auto 24px;">
+					<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+						<polyline points="20 6 9 17 4 12"></polyline>
+					</svg>
+				</div>
+				<h2 style="font-size:1.8rem; margin-bottom:12px; color:var(--success);">Voter Registered!</h2>
+				<p class="muted" style="font-size:1.05rem; margin-bottom:32px;">Your identity has been added to the blockchain ledger. You can now log in and cast your vote.</p>
+				<a href="{% url 'Login' %}" class="btn btn-primary" style="padding:14px 40px; border-radius:999px; font-size:1rem;">
+					Go to Login
+					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left:8px;">
+						<polyline points="9 18 15 12 9 6"></polyline>
+					</svg>
+				</a>
+			</div>
+		</div>
 	</div>
 
 	<div class="footer">E-Voting System &bull; Secured by Blockchain</div>
@@ -125,10 +144,22 @@
 	</div>
 
 	<script>
-		const errorMessage = "{{ data|default:'' }}".trim();
+		const params = new URLSearchParams(window.location.search);
+		const status = params.get('status');
+		const errDetail = params.get('err') || '';
+		console.log("[Register] URL status:", status, "err:", errDetail);
+		if (status === 'registered') {
+			document.getElementById('formSection').style.display = 'none';
+			document.getElementById('successSection').style.display = 'block';
+		} else if (status === 'failed') {
+			const msg = errDetail ? `Registration failed: ${errDetail}` : "Registration failed. Please try again.";
+			showToast(msg, "error");
+		}
 
-		if (errorMessage && errorMessage !== "" && errorMessage !== "None" && (errorMessage.includes("Unable") || errorMessage.includes("Error") || errorMessage.includes("already exists") || errorMessage.includes("Invalid"))) {
-			showToast(errorMessage, "error");
+		// Inline error messages (e.g. duplicate Aadhar returned via context)
+		const inlineMsg = "{{ data|default:'' }}".trim();
+		if (inlineMsg && inlineMsg !== "None" && inlineMsg !== "") {
+			showToast(inlineMsg, "error");
 		}
 
 		function showToast(message, type = "error") {
@@ -150,7 +181,7 @@
 
 			setTimeout(() => {
 				toast.classList.remove("show");
-			}, 4000);
+			}, 5000);
 		}
 	</script>
 </body>

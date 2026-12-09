@@ -19,14 +19,24 @@
 					'<h3 style="font-size:1.1rem; margin-bottom:12px;">Captured Scan</h3>' +
 					'<img src="' + data_uri + '" style="max-width:100%; border-radius:12px; border:2px solid var(--accent-primary); box-shadow:0 0 20px rgba(14, 165, 233, 0.4);"/>' +
 					'</div>';
-				const request = new XMLHttpRequest();
-				request.open("GET", "http://127.0.0.1:8000/WebCam?mytext=" + data_uri);
-				request.onreadystatechange = function () {
-					if (this.readyState === 4 && this.status === 200) {
-						document.getElementById("sr").innerHTML = this.responseText;
+				// POST the full image in the request body (GET URLs are truncated for large base64)
+				console.log("[WebCam] Sending photo, size:", data_uri.length, "chars");
+				const xhr = new XMLHttpRequest();
+				xhr.open("POST", "/WebCam");
+				xhr.setRequestHeader("Content-Type", "application/json");
+				xhr.onreadystatechange = function () {
+					if (this.readyState === 4) {
+						console.log("[WebCam] Response status:", this.status, "body:", this.responseText);
+						if (this.status === 200 && this.responseText.includes("saved")) {
+							document.getElementById("sr").innerHTML =
+								'<span style="color:var(--success); font-weight:600;">✓ Face captured successfully. Click Complete Registration.</span>';
+						} else {
+							document.getElementById("sr").innerHTML =
+								'<span style="color:var(--danger);">Photo upload failed (status ' + this.status + '). Please try again.</span>';
+						}
 					}
 				};
-				request.send();
+				xhr.send(JSON.stringify({ image: data_uri }));
 			});
 		}
 
@@ -89,6 +99,15 @@
 	</div>
 
 	<div class="shell">
+		{% if data %}
+		<div style="background:rgba(239,68,68,0.12); border:1px solid var(--danger); border-radius:12px; padding:16px 24px; margin-bottom:20px; display:flex; align-items:center; gap:12px;">
+			<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--danger)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;">
+				<circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>
+			</svg>
+			<span style="color:var(--danger); font-weight:600;">{{ data }}</span>
+		</div>
+		{% endif %}
+
 		<div class="glass-card"
 			style="padding: 40px; margin-bottom: 24px; border-color: rgba(14, 165, 233, 0.3); text-align: center;">
 			<h1 style="font-size: 2rem; margin-bottom: 8px;">Finalize Registration</h1>
@@ -138,19 +157,41 @@
 		<div class="glass-card" style="padding: 32px; text-align: center; margin-top: 16px;">
 			<div id="sr" class="muted" style="margin-bottom: 24px; font-weight: 500;">Awaiting scan capture...</div>
 
-			<form name="f1" method="post" action="{% url 'saveSignup' %}">
+			<form name="f1" id="regForm" method="post" action="{% url 'saveSignup' %}" onsubmit="handleSubmit(event)">
 				{% csrf_token %}
 				<div style="display: flex; gap: 16px; justify-content: center;">
-					<button type="submit" class="btn btn-primary" style="padding: 12px 32px; border-radius: 999px;">
-						Complete Registration
-						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+					<button type="submit" id="submitBtn" class="btn btn-primary" style="padding: 12px 32px; border-radius: 999px; min-width: 220px;">
+						<span id="btnText">Complete Registration</span>
+						<svg id="btnArrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
 							stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-left:8px;">
 							<polyline points="9 18 15 12 9 6"></polyline>
+						</svg>
+						<svg id="btnSpinner" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+							stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+							style="margin-left:8px; display:none; animation: spin 1s linear infinite;">
+							<path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
 						</svg>
 					</button>
 					<a href="{% url 'index' %}" class="btn btn-secondary" style="border-radius: 999px;">Cancel</a>
 				</div>
 			</form>
+
+			<style>
+				@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+			</style>
+			<script>
+				function handleSubmit(e) {
+					const btn = document.getElementById('submitBtn');
+					const btnText = document.getElementById('btnText');
+					const btnArrow = document.getElementById('btnArrow');
+					const btnSpinner = document.getElementById('btnSpinner');
+					btn.disabled = true;
+					btnText.textContent = 'Registering...';
+					btnArrow.style.display = 'none';
+					btnSpinner.style.display = 'inline';
+					btn.style.opacity = '0.8';
+				}
+			</script>
 		</div>
 	</div>
 

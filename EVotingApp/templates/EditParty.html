@@ -1,0 +1,105 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>Edit Candidate • Admin • E-Voting</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="{% static 'style.css' %}">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;700&display=swap"
+    rel="stylesheet">
+</head>
+
+<body class="page animate-fade-in">
+  <div class="topbar glass">
+    <div class="nav">
+      <div class="brand">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" class="text-accent-secondary"
+          style="color:var(--accent-secondary)">
+          <polyline points="9 11 12 14 22 4"></polyline>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
+        </svg>
+        E-Voting <span class="pill"
+          style="background: rgba(139, 92, 246, 0.2); border-color: rgba(139, 92, 246, 0.4); color: var(--accent-secondary);">Admin</span>
+      </div>
+      <div class="nav-links">
+        <a href="{% url 'AddParty' %}">Add Candidate</a>
+        <a class="active" href="{% url 'ViewParty' %}" style="box-shadow: inset 0 0 0 1px var(--accent-secondary);">View Roster</a>
+        <a href="{% url 'ViewVotes' %}">Election Results</a>
+        <a href="{% url 'index' %}" style="color: var(--danger);">Logout</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="shell">
+    <div class="glass-card" style="padding: 40px; margin-bottom: 24px; border-color: rgba(139, 92, 246, 0.3);">
+      <h1 style="font-size: 2rem; margin-bottom: 8px;">Edit Candidate Details</h1>
+      <p class="muted">Update candidate information and photo.</p>
+    </div>
+
+    <div class="glass-card" style="padding: 40px;">
+      <form name="f1" method="post" action="{% url 'UpdatePartyAction' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        <input type="hidden" name="old_name" value="{{ candidate.name }}">
+
+        {% if data %}
+        <div
+          style="margin-bottom: 24px; padding: 16px; background: rgba(16, 185, 129, 0.1); border: 1px solid var(--success); border-radius: var(--radius-sm); color: var(--success); font-weight: 500;">
+          {{ data }}
+        </div>
+        {% endif %}
+
+        <div class="stack">
+          <!-- Show current photo -->
+          <div style="margin-bottom: 24px; padding: 20px; background: rgba(255,255,255,0.02); border-radius: var(--radius-sm); border: 1px solid rgba(255,255,255,0.1);">
+            <label style="display: block; margin-bottom: 12px; font-weight: 600;">Current Photo:</label>
+            <img id="currentPhoto" src="/static/parties/{{ candidate.image }}?v={{ timestamp|default:'1' }}" 
+                 style="width: 200px; height: 200px; object-fit: cover; border-radius: 12px; border: 2px solid rgba(139, 92, 246, 0.3);" 
+                 onerror="if(!this.hasAttribute('data-error')){this.setAttribute('data-error','1');this.style.display='none';var p=document.createElement('p');p.style.color='var(--danger)';p.textContent='No image found';this.parentNode.appendChild(p);}">
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="candidate">Candidate Full Name</label>
+              <input id="candidate" type="text" name="t1" required placeholder="e.g. Jane Doe" value="{{ candidate.name }}">
+            </div>
+            <div>
+              <label for="party">Party Affiliation</label>
+              <select id="party" name="t2" required>
+                <option value="" disabled>Select a party...</option>
+                <option value="Congress" {% if candidate.party == "Congress" %}selected{% endif %}>Congress</option>
+                <option value="BJP" {% if candidate.party == "BJP" %}selected{% endif %}>BJP</option>
+                {% if candidate.party not in "Congress,BJP" %}
+                <option value="{{ candidate.party }}" selected>{{ candidate.party }}</option>
+                {% endif %}
+              </select>
+            </div>
+            <div>
+              <label for="area">Constituency / Area</label>
+              <input id="area" type="text" name="t3" required placeholder="e.g. District 9" value="{{ candidate.area }}">
+            </div>
+            <div>
+              <label for="image">New Photo (Optional)</label>
+              <input id="image" type="file" name="t4" accept="image/*">
+              <div class="helper" style="margin-top: 6px; font-size: 0.8rem; color: var(--accent-secondary);">Leave empty to keep current photo</div>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 16px; margin-top: 24px;">
+            <button type="submit" class="btn btn-primary"
+              style="background: linear-gradient(135deg, var(--accent-secondary), #EC4899); box-shadow: 0 0 20px rgba(139, 92, 246, 0.4);">Update
+              Candidate</button>
+            <a class="btn btn-secondary" href="{% url 'ViewParty' %}">Cancel</a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="footer">E-Voting System &bull; Secured by Blockchain</div>
+</body>
+
+</html>
