@@ -4,7 +4,7 @@ from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 
 # Email Configuration - read from environment (.env loaded by settings)
-GMAIL_SENDER = os.environ.get("EMAIL_SENDER", "darksam9110@gmail.com")
+GMAIL_SENDER = os.environ.get("EMAIL_SENDER", "")
 GMAIL_APP_PASSWORD = os.environ.get("EMAIL_PASSWORD", "")
 
 def sendmail(toemail, otp):

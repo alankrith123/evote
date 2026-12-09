@@ -1,3 +1,4 @@
+import os
 import smtplib
 
 def sendmail(toemail,otp):
@@ -6,9 +7,9 @@ def sendmail(toemail,otp):
     TEXT ="OTP:" + otp 
      
     print(TEXT)
-    # Gmail Sign In
-    gmail_sender = "projectsfind2022@gmail.com"
-    gmail_passwd = "fxgzjgjryisptjun"
+    # Gmail Sign In - read from environment (.env loaded by settings)
+    gmail_sender = os.environ.get("EMAIL_SENDER", "")
+    gmail_passwd = os.environ.get("EMAIL_PASSWORD", "")
 
     server = smtplib.SMTP('smtp.gmail.com', 587)
     server.ehlo()

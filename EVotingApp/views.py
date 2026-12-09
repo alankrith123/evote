@@ -970,7 +970,7 @@ def AdminLogin(request):
         global username
         username = request.POST.get('username', False)
         password = request.POST.get('password', False)
-        if username == 'admin' and password == 'admin':
+        if username == os.environ.get('ADMIN_USERNAME', 'admin') and password == os.environ.get('ADMIN_PASSWORD', 'admin'):
             context= {'data':'Welcome '+username}
             return render(request, 'AdminScreen.html', context)
         else:

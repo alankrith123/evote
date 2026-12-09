@@ -232,10 +232,10 @@ DESCRIBE table_name;
 
 ## Next Steps After Database Setup
 
-1. **Update database password in code** (if needed):
-   - File: `EVotingApp/views.py`
-   - Line 107, 131, etc.
-   - Change: `password = 'nikshitha12345'` to your MySQL password
+1. **Set your database password in `.env`** (never in code):
+   - Copy `.env.example` to `.env` in the project root
+   - Set `DB_PASSWORD` to your MySQL password (and `DB_USER`, `DB_NAME` if different)
+   - `.env` is git-ignored, so it is never pushed
 
 2. **Run Django migrations** (if using Django models):
    ```bash
