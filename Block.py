@@ -4,16 +4,14 @@ import time
 
 
 class Block:
-    def __init__(self, index, transactions, timestamp, previous_hash):
+    def __init__(self, index, transactions, timestamp, previous_hash, merkle_root=""):
         self.index = index
         self.transactions = transactions
         self.timestamp = timestamp
         self.previous_hash = previous_hash
         self.nonce = 0
+        self.merkle_root = merkle_root
 
     def compute_hash(self):
-        """
-        A function that return the hash of the block contents.
-        """
         block_string = json.dumps(self.__dict__, sort_keys=True)
         return sha256(block_string.encode()).hexdigest()
